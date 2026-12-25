@@ -1,6 +1,7 @@
 # EF Core query analyzers
 
 [![CI](https://github.com/dgrabowski-dev/ef-core-query-analyzers/actions/workflows/ci.yml/badge.svg)](https://github.com/dgrabowski-dev/ef-core-query-analyzers/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/EfCoreQueryAnalyzers.svg)](https://www.nuget.org/packages/EfCoreQueryAnalyzers)
 
 I wrote these Roslyn analyzers to catch three EF Core performance mistakes **at compile time**, with code fixes for two of them:
 
