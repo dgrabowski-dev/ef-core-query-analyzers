@@ -13,6 +13,8 @@ I wrote these Roslyn analyzers to catch three EF Core performance mistakes **at 
 | [EFQ002](docs/rules/EFQ002.md) | `Where`, `Skip`, `Count`… after `ToList()`, which loads every row first | Moves the operator into the query |
 | [EFQ003](docs/rules/EFQ003.md) | `ToList()`, `SaveChanges()`, `Find()` in an async method | `await …Async(cancellationToken)` |
 
+> **EFQ002's fix can make a query throw at runtime.** It moves your lambda from memory into SQL. If EF Core cannot translate it (`o => IsVip(o)`, most of your own methods), the query fails with `InvalidOperationException` when it runs, not at compile time. The light bulb says so whenever a lambda moves, and the fix is only ever offered, never applied for you. Run the query once after accepting it.
+
 These mistakes get through code review because the code reads fine and runs fast on a laptop with ten rows. They show up in production as slow pages and thread-pool starvation. I wanted the compiler to point them out before a reviewer has to.
 
 ```
@@ -30,7 +32,7 @@ That output is from my [samples/Shop](samples/Shop/ReportService.cs), compiled a
 ## Install
 
 ```xml
-<PackageReference Include="EfCoreQueryAnalyzers" Version="1.0.1" PrivateAssets="all" />
+<PackageReference Include="EfCoreQueryAnalyzers" Version="1.0.2" PrivateAssets="all" />
 ```
 
 The rules run only in projects that reference EF Core. Adjust severity per rule in `.editorconfig`:
@@ -53,16 +55,19 @@ An analyzer people turn off is worse than none, so I made each rule leave alone 
 
 Each of these has a test.
 
+## Edge cases I test
+
+| Case | What happens |
+|---|---|
+| `async void` methods (event handlers) | Treated as async: EFQ003 reports and fixes them like any async method. |
+| `FirstOrDefault` / `SingleOrDefault` | EFQ003 turns them into `FirstOrDefaultAsync` / `SingleOrDefaultAsync`, predicate and token kept. After `ToList()`, EFQ002 drops the `ToList()`, as it does for `Count` or `Any`. In a loop, EFQ001 reports them. |
+| `AsNoTracking()` and `Include()` | Still database queries: all three rules see through them. |
+| `ToList()` result kept in a variable | Not reported: a second pass over loaded data is often deliberate. |
+| Awaited `ToListAsync()` then an operator | EFQ002 reports it but offers no fix, because the right async rewrite differs per operator. |
+
 ## How I built it
 
-```mermaid
-flowchart LR
-    A[EfCoreQueryAnalyzers.Analyzers<br/>netstandard2.0 · Roslyn 4.8<br/>3 analyzers, IOperation-based] --> P[EfCoreQueryAnalyzers.Package<br/>analyzers/dotnet/cs]
-    F[EfCoreQueryAnalyzers.CodeFixes<br/>netstandard2.0 · Workspaces] --> P
-    A --> F
-    T[Tests · 25<br/>Microsoft.CodeAnalysis.Testing] -.-> A & F
-    S[samples/Shop<br/>real EF Core] -.-> A
-```
+![The analyzers and code fixes ship in the NuGet package; the tests and the sample check them](https://raw.githubusercontent.com/dgrabowski-dev/ef-core-query-analyzers/main/docs/architecture.png)
 
 - **netstandard2.0 on Roslyn 4.8.** Analyzers load into the compiler, which runs on .NET Framework inside Visual Studio. I target Roslyn 4.8 as the oldest compiler I support (the .NET 8 SDK, VS 2022 17.8), so the package works there and everywhere newer.
 - **Analyzers and code fixes in separate assemblies.** Code fixes need Workspaces, which the command-line compiler does not load (RS1038).
@@ -73,7 +78,7 @@ flowchart LR
 ## Run
 
 ```bash
-dotnet test                       # 25 analyzer and code-fix tests
+dotnet test                       # 33 analyzer and code-fix tests
 dotnet build samples/Shop         # the rules against real EF Core
 dotnet pack src/EfCoreQueryAnalyzers.Package -o artifacts
 ```
@@ -82,8 +87,12 @@ dotnet pack src/EfCoreQueryAnalyzers.Package -o artifacts
 
 - **Per method, not across methods.** A loop calling `GetOrder(id)`, whose body queries, is not reported. That needs interprocedural analysis, which analyzers avoid for IDE speed.
 - **EFQ001 has no code fix.** The right batching (Contains, Include, join or GroupBy) depends on what the loop does, so I didn't want to guess.
-- **EFQ002's fix can change behaviour** if the moved lambda cannot be translated to SQL: it then throws at runtime instead of running in memory. The rule documentation says so, and the fix is offered, never applied automatically.
+- **EFQ002's fix can change behaviour** if the moved lambda cannot be translated to SQL: it then throws at runtime instead of running in memory (see the warning at the top).
 - **Only C#.**
+
+## Release notes
+
+[CHANGELOG.md](https://github.com/dgrabowski-dev/ef-core-query-analyzers/blob/main/CHANGELOG.md)
 
 ## Licence
 

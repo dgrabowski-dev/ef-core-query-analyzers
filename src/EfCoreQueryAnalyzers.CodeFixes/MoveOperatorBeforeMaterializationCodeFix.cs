@@ -31,13 +31,22 @@ public sealed class MoveOperatorBeforeMaterializationCodeFix : CodeFixProvider
         }
 
         var name = outer is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax m } ? m.Name.Identifier.ValueText : "Count";
+        var movesLambda = outer is InvocationExpressionSyntax call && call.ArgumentList.DescendantNodes().OfType<AnonymousFunctionExpressionSyntax>().Any();
         context.RegisterCodeFix(
             CodeAction.Create(
-                $"Apply '{name}' in the database",
+                Title(name, movesLambda),
                 _ => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(outer, Rewrite(outer)!))),
                 equivalenceKey: nameof(MoveOperatorBeforeMaterializationCodeFix)),
             context.Diagnostics);
     }
+
+    /// <summary>
+    /// The light-bulb text. When a lambda moves into the query, the title itself says the risk: EF Core then has to
+    /// translate it to SQL, and a method it cannot translate throws at runtime instead of running in memory.
+    /// </summary>
+    internal static string Title(string operatorName, bool movesLambda) => movesLambda
+        ? $"Apply '{operatorName}' in the database (throws at runtime if EF Core cannot translate the lambda to SQL)"
+        : $"Apply '{operatorName}' in the database";
 
     /// <summary>
     /// The rewritten expression, or null when the shape is not one this fix understands. The original "." before

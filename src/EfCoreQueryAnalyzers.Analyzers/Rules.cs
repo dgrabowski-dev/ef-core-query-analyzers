@@ -24,7 +24,7 @@ internal static class Rules
         category: Category,
         defaultSeverity: DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
-        description: "ToList and ToArray execute the query. Filtering, paging or counting afterwards loads every row from the database first. Applying the operator to the query lets the database do it. The code fix moves it; check that the lambda can be translated to SQL.",
+        description: "ToList and ToArray execute the query. Filtering, paging or counting afterwards loads every row from the database first. Applying the operator to the query lets the database do it. The code fix moves it. A moved lambda must then translate to SQL: if EF Core cannot translate it, the query throws at runtime instead of running in memory.",
         helpLinkUri: HelpBase + "EFQ002.md");
 
     public static readonly DiagnosticDescriptor SyncQueryInAsync = new(

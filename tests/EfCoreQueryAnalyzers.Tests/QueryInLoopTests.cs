@@ -20,6 +20,22 @@ public sealed class QueryInLoopTests
         """);
 
     [Fact]
+    public Task AsNoTracking_and_FirstOrDefault_in_a_loop() => VerifyCS.AnalyzerAsync("""
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            void M(ShopContext db, List<int> ids)
+            {
+                foreach (var id in ids)
+                {
+                    var order = db.Orders.AsNoTracking().{|EFQ001:FirstOrDefault(o => o.Id == id)|};
+                }
+            }
+        }
+        """);
+
+    [Fact]
     public Task The_message_names_the_call_and_the_loop() => VerifyCS.AnalyzerAsync(
         """
         class C

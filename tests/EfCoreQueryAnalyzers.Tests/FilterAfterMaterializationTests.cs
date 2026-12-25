@@ -33,6 +33,7 @@ public sealed class FilterAfterMaterializationTests
     [InlineData("Count()")]
     [InlineData("Any(o => o.Total > 100)")]
     [InlineData("FirstOrDefault(o => o.Id == 7)")]
+    [InlineData("SingleOrDefault(o => o.Id == 7)")]
     [InlineData("Sum(o => o.Total)")]
     public Task Reducing_operators_replace_ToList(string call) => VerifyCS.FixAsync(
         $$"""
@@ -45,6 +46,57 @@ public sealed class FilterAfterMaterializationTests
         class C
         {
             object? M(ShopContext db) => db.Orders.Where(o => o.Shipped).{{call}};
+        }
+        """);
+
+    [Fact]
+    public Task The_fix_title_warns_when_a_lambda_moves_into_SQL() => VerifyCS.FixAsync(
+        """
+        class C
+        {
+            List<Order> M(ShopContext db) => db.Orders.ToList().{|EFQ002:Where(o => o.Shipped)|}.ToList();
+        }
+        """,
+        """
+        class C
+        {
+            List<Order> M(ShopContext db) => db.Orders.Where(o => o.Shipped).ToList().ToList();
+        }
+        """,
+        "Apply 'Where' in the database (throws at runtime if EF Core cannot translate the lambda to SQL)");
+
+    [Fact]
+    public Task The_fix_title_has_no_warning_when_nothing_needs_translating() => VerifyCS.FixAsync(
+        """
+        class C
+        {
+            int M(ShopContext db) => db.Orders.ToList().{|EFQ002:Count()|};
+        }
+        """,
+        """
+        class C
+        {
+            int M(ShopContext db) => db.Orders.Count();
+        }
+        """,
+        "Apply 'Count' in the database");
+
+    [Fact]
+    public Task AsNoTracking_queries_are_still_queries() => VerifyCS.FixAsync(
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            List<Order> M(ShopContext db) => db.Orders.AsNoTracking().ToList().{|EFQ002:Skip(20)|}.ToList();
+        }
+        """,
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            List<Order> M(ShopContext db) => db.Orders.AsNoTracking().Skip(20).ToList().ToList();
         }
         """);
 

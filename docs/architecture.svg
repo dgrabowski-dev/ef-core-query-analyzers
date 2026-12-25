@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="290" viewBox="0 0 920 290">
+<style>
+  text { font-family: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #1f2328; }
+  .t { font-size: 15px; font-weight: 600; } .s { font-size: 13px; fill: #57606a; } .m { font-size: 14px; } .c { font-size: 13px; fill: #57606a; font-style: italic; }
+  .box { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.5; } .pkg { fill: #ddf4ff; stroke: #0969da; stroke-width: 1.5; }
+  .ln { stroke: #57606a; stroke-width: 1.5; fill: none; } .dash { stroke-dasharray: 6 4; }
+  .life { stroke: #8c959f; stroke-width: 1.2; stroke-dasharray: 4 4; } .frame { fill: none; stroke: #8c959f; stroke-width: 1.2; }
+  .tab { fill: #eaeef2; stroke: #8c959f; stroke-width: 1.2; } .div { stroke: #8c959f; stroke-width: 1; stroke-dasharray: 5 4; }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect width="920" height="290" fill="#ffffff"/>
+<rect class="box" x="20" y="30" width="230" height="74" rx="8"/><text class="t" x="135" y="62" text-anchor="middle">Tests · 33</text><text class="s" x="135" y="84" text-anchor="middle">Microsoft.CodeAnalysis.Testing</text>
+<rect class="box" x="20" y="186" width="230" height="74" rx="8"/><text class="t" x="135" y="218" text-anchor="middle">samples/Shop</text><text class="s" x="135" y="240" text-anchor="middle">built against real EF Core in CI</text>
+<rect class="box" x="335" y="24" width="270" height="88" rx="8"/><text class="t" x="470" y="54" text-anchor="middle">EfCoreQueryAnalyzers.Analyzers</text><text class="s" x="470" y="76" text-anchor="middle">netstandard2.0 · Roslyn 4.8</text><text class="s" x="470" y="96" text-anchor="middle">3 analyzers, IOperation-based</text>
+<rect class="box" x="335" y="180" width="270" height="80" rx="8"/><text class="t" x="470" y="212" text-anchor="middle">EfCoreQueryAnalyzers.CodeFixes</text><text class="s" x="470" y="236" text-anchor="middle">netstandard2.0 · Workspaces</text>
+<rect class="pkg" x="680" y="102" width="220" height="80" rx="8"/><text class="t" x="790" y="134" text-anchor="middle">NuGet package</text><text class="s" x="790" y="158" text-anchor="middle">analyzers/dotnet/cs</text>
+<path class="ln" d="M605,74 L676,126" marker-end="url(#a)"/>
+<path class="ln" d="M605,214 L676,162" marker-end="url(#a)"/>
+<path class="ln" d="M470,112 L470,176" marker-end="url(#a)"/>
+<path class="ln dash" d="M250,62 L331,66" marker-end="url(#a)"/>
+<path class="ln dash" d="M250,80 L331,198" marker-end="url(#a)"/>
+<path class="ln dash" d="M250,206 L331,100" marker-end="url(#a)"/>
+<text class="c" x="262" y="276">dashed: checks it · solid: ships in</text>
+</svg>

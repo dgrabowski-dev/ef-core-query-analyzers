@@ -119,6 +119,83 @@ public sealed class SyncQueryInAsyncTests
         """);
 
     [Fact]
+    public Task Async_void_methods_are_async_too() => VerifyCS.FixAsync(
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            async void OnSaveClicked(ShopContext db)
+            {
+                db.{|EFQ003:SaveChanges()|};
+            }
+        }
+        """,
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            async void OnSaveClicked(ShopContext db)
+            {
+                await db.SaveChangesAsync();
+            }
+        }
+        """);
+
+    [Fact]
+    public Task FirstOrDefault_and_SingleOrDefault_become_their_async_versions() => VerifyCS.FixAsync(
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            async Task M(ShopContext db, CancellationToken ct)
+            {
+                var first = db.Orders.{|EFQ003:FirstOrDefault(o => o.Shipped)|};
+                var only = db.Orders.{|EFQ003:SingleOrDefault(o => o.Id == 7)|};
+            }
+        }
+        """,
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            async Task M(ShopContext db, CancellationToken ct)
+            {
+                var first = await db.Orders.FirstOrDefaultAsync(o => o.Shipped, ct);
+                var only = await db.Orders.SingleOrDefaultAsync(o => o.Id == 7, ct);
+            }
+        }
+        """);
+
+    [Fact]
+    public Task AsNoTracking_queries_are_reported_and_fixed() => VerifyCS.FixAsync(
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            async Task<List<Order>> M(ShopContext db, CancellationToken ct)
+            {
+                return db.Orders.AsNoTracking().Where(o => o.Shipped).{|EFQ003:ToList()|};
+            }
+        }
+        """,
+        """
+        using Microsoft.EntityFrameworkCore;
+
+        class C
+        {
+            async Task<List<Order>> M(ShopContext db, CancellationToken ct)
+            {
+                return await db.Orders.AsNoTracking().Where(o => o.Shipped).ToListAsync(ct);
+            }
+        }
+        """);
+
+    [Fact]
     public Task Sync_methods_and_in_memory_data_are_fine() => VerifyCS.AnalyzerAsync("""
         class C
         {
