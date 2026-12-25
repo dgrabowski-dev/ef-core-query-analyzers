@@ -8,12 +8,13 @@
     <NoWarn>$(NoWarn);NU5128</NoWarn>
 
     <PackageId>EfCoreQueryAnalyzers</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Dawid</Authors>
     <Description>Roslyn analyzers that catch EF Core query mistakes at compile time: queries inside loops (N+1), filtering after ToList, and synchronous queries in async methods. With code fixes.</Description>
     <PackageTags>efcore;entity-framework;analyzers;roslyn;performance;n+1</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageProjectUrl>https://github.com/dgrabowski-dev/ef-core-query-analyzers</PackageProjectUrl>
     <RepositoryUrl>https://github.com/dgrabowski-dev/ef-core-query-analyzers</RepositoryUrl>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AddAnalyzersToOutput</TargetsForTfmSpecificContentInPackage>
@@ -23,6 +24,7 @@
     <ProjectReference Include="..\EfCoreQueryAnalyzers.Analyzers\EfCoreQueryAnalyzers.Analyzers.csproj" />
     <ProjectReference Include="..\EfCoreQueryAnalyzers.CodeFixes\EfCoreQueryAnalyzers.CodeFixes.csproj" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <!-- Both assemblies go to analyzers/dotnet/cs, where the compiler and IDE load them; nothing goes to lib/. -->

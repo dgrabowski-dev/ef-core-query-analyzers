@@ -1,3 +1,5 @@
+![EF Core query analyzers icon](https://raw.githubusercontent.com/dgrabowski-dev/ef-core-query-analyzers/main/icon.png)
+
 # EF Core query analyzers
 
 [![CI](https://github.com/dgrabowski-dev/ef-core-query-analyzers/actions/workflows/ci.yml/badge.svg)](https://github.com/dgrabowski-dev/ef-core-query-analyzers/actions/workflows/ci.yml)
@@ -28,7 +30,7 @@ That output is from my [samples/Shop](samples/Shop/ReportService.cs), compiled a
 ## Install
 
 ```xml
-<PackageReference Include="EfCoreQueryAnalyzers" Version="1.0.0" PrivateAssets="all" />
+<PackageReference Include="EfCoreQueryAnalyzers" Version="1.0.1" PrivateAssets="all" />
 ```
 
 The rules run only in projects that reference EF Core. Adjust severity per rule in `.editorconfig`:
