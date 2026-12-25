@@ -23,7 +23,7 @@ jobs:
           test "v$project" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but package version is $project"; exit 1; }
       - run: dotnet build EfCoreQueryAnalyzers.slnx --configuration Release
       - name: Analyzer and code-fix tests
-        run: dotnet test tests/EfCoreQueryAnalyzers.Tests --configuration Release --no-build
+        run: dotnet test --project tests/EfCoreQueryAnalyzers.Tests --configuration Release --no-build
       - name: Sample against real EF Core reports exactly the expected warnings
         run: |
           dotnet build samples/Shop --configuration Release --no-incremental 2>&1 \
