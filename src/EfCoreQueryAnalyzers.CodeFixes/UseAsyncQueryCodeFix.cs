@@ -75,7 +75,10 @@ public sealed class UseAsyncQueryCodeFix : CodeFixProvider
     /// <summary>Adds the directive where the IDE would: System directives first, then alphabetical.</summary>
     private static CompilationUnitSyntax AddUsing(CompilationUnitSyntax root, string name)
     {
-        var directive = SyntaxFactory.UsingDirective(SyntaxFactory.ParseName(name)).WithTrailingTrivia(SyntaxFactory.ElasticCarriageReturnLineFeed);
+        // Reuse the file's own line ending, so an LF file does not get a CRLF line.
+        var fileNewLine = root.DescendantTrivia().FirstOrDefault(t => t.IsKind(SyntaxKind.EndOfLineTrivia));
+        var newLine = fileNewLine.IsKind(SyntaxKind.EndOfLineTrivia) ? fileNewLine : SyntaxFactory.ElasticCarriageReturnLineFeed;
+        var directive = SyntaxFactory.UsingDirective(SyntaxFactory.ParseName(name)).WithTrailingTrivia(newLine);
         var usings = root.Usings;
         var index = 0;
         while (index < usings.Count && SortsBefore(usings[index].Name?.ToString() ?? string.Empty, name))
