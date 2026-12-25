@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+
+    <PackageId>EfCoreQueryAnalyzers</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Dawid</Authors>
+    <Description>Roslyn analyzers that catch EF Core query mistakes at compile time: queries inside loops (N+1), filtering after ToList, and synchronous queries in async methods. With code fixes.</Description>
+    <PackageTags>efcore;entity-framework;analyzers;roslyn;performance;n+1</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/dgrabowski-dev/ef-core-query-analyzers</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/dgrabowski-dev/ef-core-query-analyzers</RepositoryUrl>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AddAnalyzersToOutput</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EfCoreQueryAnalyzers.Analyzers\EfCoreQueryAnalyzers.Analyzers.csproj" />
+    <ProjectReference Include="..\EfCoreQueryAnalyzers.CodeFixes\EfCoreQueryAnalyzers.CodeFixes.csproj" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!-- Both assemblies go to analyzers/dotnet/cs, where the compiler and IDE load them; nothing goes to lib/. -->
+  <Target Name="_AddAnalyzersToOutput">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(OutputPath)\EfCoreQueryAnalyzers.Analyzers.dll" PackagePath="analyzers/dotnet/cs" />
+      <TfmSpecificPackageFile Include="$(OutputPath)\EfCoreQueryAnalyzers.CodeFixes.dll" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
+</Project>

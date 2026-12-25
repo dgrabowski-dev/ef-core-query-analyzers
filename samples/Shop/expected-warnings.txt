@@ -1,0 +1,6 @@
+ReportService.cs(14,87): warning EFQ001
+ReportService.cs(21,88): warning EFQ001
+ReportService.cs(24,53): warning EFQ002
+ReportService.cs(27,80): warning EFQ002
+ReportService.cs(33,49): warning EFQ003
+ReportService.cs(41,12): warning EFQ003

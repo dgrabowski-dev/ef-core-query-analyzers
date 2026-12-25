@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EfCoreQueryAnalyzers.Analyzers/EfCoreQueryAnalyzers.Analyzers.csproj" />
+    <Project Path="src/EfCoreQueryAnalyzers.CodeFixes/EfCoreQueryAnalyzers.CodeFixes.csproj" />
+    <Project Path="src/EfCoreQueryAnalyzers.Package/EfCoreQueryAnalyzers.Package.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Shop/Shop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EfCoreQueryAnalyzers.Tests/EfCoreQueryAnalyzers.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore EfCoreQueryAnalyzers.slnx
+      - name: Check formatting
+        run: dotnet format EfCoreQueryAnalyzers.slnx --verify-no-changes --no-restore --exclude samples
+      - run: dotnet build EfCoreQueryAnalyzers.slnx --configuration Release --no-restore
+      - name: Analyzer and code-fix tests
+        run: dotnet test tests/EfCoreQueryAnalyzers.Tests --configuration Release --no-build
+      - name: Sample against real EF Core reports exactly the expected warnings
+        run: |
+          dotnet build samples/Shop --configuration Release --no-incremental 2>&1 \
+            | grep -oE "ReportService.cs\([0-9]+,[0-9]+\): warning EFQ[0-9]+" | sort -u > actual-warnings.txt
+          diff samples/Shop/expected-warnings.txt actual-warnings.txt
+      - name: Pack
+        run: dotnet pack src/EfCoreQueryAnalyzers.Package --configuration Release --no-build --output artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: artifacts/*.nupkg

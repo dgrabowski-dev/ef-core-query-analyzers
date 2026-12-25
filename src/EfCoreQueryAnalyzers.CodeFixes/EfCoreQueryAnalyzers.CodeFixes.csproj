@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>EfCoreQueryAnalyzers</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Code fixes need Workspaces, which analyzers must not reference (RS1038), so they live in their own assembly. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    <ProjectReference Include="..\EfCoreQueryAnalyzers.Analyzers\EfCoreQueryAnalyzers.Analyzers.csproj" />
+  </ItemGroup>
+</Project>
