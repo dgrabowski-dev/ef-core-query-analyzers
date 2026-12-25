@@ -1,0 +1,53 @@
+name: Bug report
+description: A false positive, a missed warning, a code fix that produces wrong code, or a crash.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A short code snippet that shows the problem is the fastest way to a fix. Security problems go to
+        the [private report](https://github.com/dgrabowski-dev/ef-core-query-analyzers/security/advisories/new) instead.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem
+      options:
+        - False positive (warned, but the code is fine)
+        - Missed warning (should have warned)
+        - Code fix produced wrong or non-compiling code
+        - Analyzer crash or slowdown (AD0001, IDE hangs)
+    validations:
+      required: true
+  - type: dropdown
+    id: rule
+    attributes:
+      label: Rule
+      options: [EFQ001, EFQ002, EFQ003, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest method that shows it, with the DbContext and entity types it uses.
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: EfCoreQueryAnalyzers version
+      placeholder: "1.0.2"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: EF Core version, and SDK or IDE version
+      placeholder: "EF Core 10.0.16, .NET 10 SDK, Visual Studio 2026"

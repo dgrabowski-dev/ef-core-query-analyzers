@@ -1,0 +1,22 @@
+name: Rule idea
+description: An EF Core mistake you'd like caught at compile time, or a code fix you'd like added.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: mistake
+    attributes:
+      label: The mistake
+      description: Code that should be flagged, and why it's a problem (performance, correctness, a runtime exception).
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: fixed
+    attributes:
+      label: What the code should look like instead
+      render: csharp
+  - type: textarea
+    id: falsepositives
+    attributes:
+      label: Code that looks similar but is fine
+      description: Cases the rule must leave alone. These matter as much as the mistake itself.
